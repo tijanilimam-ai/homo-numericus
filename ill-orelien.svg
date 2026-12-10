@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1540"/><stop offset="1" stop-color="#3a7fe0"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/>
+<path d="M40 92 A60 60 0 0 1 160 92" fill="none" stroke="#ffffff33" stroke-width="14"/>
+<path d="M40 92 A60 60 0 0 1 128 40" fill="none" stroke="#fff" stroke-width="14"/>
+<line x1="100" y1="92" x2="124" y2="52" stroke="#9cc3ff" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="92" r="7" fill="#fff"/>
+<path d="M30 118c24-8 50-8 70 6 20-14 46-14 70-6v52c-24-8-50-8-70 6-20-14-46-14-70-6z" fill="#fff"/>
+<line x1="100" y1="124" x2="100" y2="176" stroke="#3a7fe0" stroke-width="3"/>
+<line x1="42" y1="134" x2="88" y2="136" stroke="#9cc3ff" stroke-width="3"/><line x1="112" y1="136" x2="158" y2="134" stroke="#9cc3ff" stroke-width="3"/><line x1="42" y1="144" x2="88" y2="146" stroke="#9cc3ff" stroke-width="3"/><line x1="112" y1="146" x2="158" y2="144" stroke="#9cc3ff" stroke-width="3"/><line x1="42" y1="154" x2="88" y2="156" stroke="#9cc3ff" stroke-width="3"/><line x1="112" y1="156" x2="158" y2="154" stroke="#9cc3ff" stroke-width="3"/></svg>

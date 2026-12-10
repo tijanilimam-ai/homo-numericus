@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homo Numericus — Podcast</title>
+<meta name="description" content="Homo Numericus : un podcast et des exercices interactifs sur la façon dont on reconnaît et apprécie les contenus générés par IA. Projet du cours Cultures et enjeux du numérique, Sciences Po.">
+<meta property="og:title" content="Homo Numericus — Comment reconnaît-on l'IA ?">
+<meta property="og:description" content="Un podcast, des exercices à refaire chez soi et toutes nos sources.">
+<meta property="og:image" content="cover.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap">
+<style>
+/* VOICE: un lecteur de podcast familier (type Spotify), sérieux mais joueur — on écoute, puis on se teste.
+   IDEA: l'app de streaming de l'« Homo Numericus » : pochette, liste de chapitres, barre de lecture fixe.
+   PICTURE: la pochette du groupe en grand dans un en-tête dégradé bleu nuit → bleu ciel, comme le logo.
+   COLOUR and TYPE: bleu nuit #050b24 dominant, bleu logo #3a7fe0 en soutien, blanc net en accent ; Source Sans 3 (lettrage du logo).
+   LAYOUT: barre latérale + vue principale + lecteur fixe en bas ; sur mobile, onglets en bas au-dessus du lecteur. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eaf0fa,#040a22);--side:light-dark(#dfe8f7,#000514);--panel:light-dark(#fff,#0b1540);--panel2:light-dark(#d6e2f6,#142160);
+--ink:light-dark(#06103a,#eef3ff);--mute:light-dark(#46527c,#9eaedb);--line:light-dark(#c3d1ea,#1d2b6b);
+--blue:#3a7fe0;--hi:light-dark(#1a5ad0,#6aa6ff);--good:light-dark(#127a45,#3ed68a);--bad:light-dark(#c3262c,#ff6b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px;border-radius:6px}
+a{color:var(--hi)}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);height:100vh;padding-bottom:92px}
+aside{background:var(--side);padding:22px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px;font-weight:900;font-size:19px;line-height:1.1}
+.brand img{width:44px;height:44px;border-radius:6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:700;min-height:44px}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);background:var(--panel2)}
+.nav svg{width:22px;height:22px;flex:none}
+.sidebox{margin-top:auto;background:var(--panel);border-radius:10px;padding:14px;font-size:14px;color:var(--mute)}
+.sidebox b{color:var(--ink);display:block;margin-bottom:4px}
+main{overflow-y:auto;scroll-behavior:smooth}
+.view{display:none}.view.on{display:block}
+.hero{display:flex;gap:28px;align-items:flex-end;padding:clamp(28px,5vw,60px) max(4vw,18px) 28px;
+ background:linear-gradient(180deg,#3a7fe0 0%,#1b3ea0 55%,var(--bg) 100%);color:#fff}
+.hero img{width:clamp(150px,22vw,232px);aspect-ratio:1;border-radius:8px;box-shadow:0 18px 50px rgba(0,5,30,.55);flex:none}
+.kicker{font-size:14px;font-weight:700;opacity:.9}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:6px 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px;font-weight:900}
+h3{font-size:20px;margin:0 0 6px;line-height:1.2}
+.meta{font-size:15px;opacity:.92}
+.band{padding:22px max(4vw,18px) 34px}
+.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.bigplay{width:60px;height:60px;border-radius:50%;border:0;background:var(--hi);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(26,90,208,.45);transition:transform .15s}
+.bigplay:hover{transform:scale(1.06)}
+.bigplay svg{width:26px;height:26px}
+.pill{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px;font-size:15px}
+.pill:hover{border-color:var(--ink)}
+.pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tracks{width:100%;border-collapse:collapse}
+.tracks td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tracks tr{cursor:pointer}
+.tracks tr:hover td{background:var(--panel)}
+.tracks .n{width:44px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.tracks .t{font-weight:700}
+.tracks .d{color:var(--mute);font-size:15px;display:block;font-weight:400}
+.tracks .tm{width:70px;text-align:right;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tracks tr.cur .t,.tracks tr.cur .n{color:var(--hi)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:12px;padding:18px;border:1px solid var(--line)}
+.roles{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:16px}.roles li{margin:3px 0}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:780px;margin:0 0 22px;font-weight:400;color:var(--ink)}
+.finds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.find{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.find .tag{margin:0;align-self:flex-start}
+.find h3{font-size:20px;font-weight:700;margin:0;line-height:1.25;text-wrap:balance}
+.find p{margin:0;color:var(--mute);font-size:16px}
+.find blockquote{margin:4px 0;padding:12px 16px;border-radius:10px;background:var(--panel2);font-size:17px;font-style:italic;font-weight:400;line-height:1.45;color:var(--ink)}
+.find cite{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--mute);margin-top:6px}
+.find .fsrc{font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.find .lis{align-self:flex-start;display:inline-flex;gap:8px;align-items:center}
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+.card p{margin:6px 0 0;color:var(--mute);font-size:16px}
+.quote{font-style:italic;color:var(--ink)!important}
+.about{max-width:760px;color:var(--mute)}
+.about strong{color:var(--ink)}
+/* exercises */
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;transition:background .15s}
+.ex:hover{background:var(--panel2)}
+.ex .art{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:44px}
+.ex b{font-size:17px}.ex span{color:var(--mute);font-size:14px}
+.done{color:var(--good)!important;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px);margin-top:20px}
+.back{margin-bottom:6px}
+.poems{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0}
+.poem{border:2px solid var(--line);border-radius:12px;padding:18px;background:var(--bg);text-align:left;white-space:pre-line;font-size:16px;line-height:1.6}
+.poem h3{white-space:normal}
+.poem.pick{border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 30%,transparent)}
+.poem.ok{border-color:var(--good)}.poem.ko{border-color:var(--bad)}
+.choice{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.choice button{flex:1 1 140px}
+.choice button.sel{background:var(--hi);border-color:var(--hi);color:#fff}
+.reveal{border-left:4px solid var(--hi);padding:12px 16px;background:var(--bg);border-radius:0 10px 10px 0;margin-top:14px}
+.reveal.ok{border-color:var(--good)}.reveal.ko{border-color:var(--bad)}
+.reveal p{margin:6px 0;color:var(--ink)}
+label.sl{display:block;font-weight:700;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--hi);height:32px}
+.case{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.case .ic{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-weight:900;color:var(--hi)}
+.case .ic svg{width:28px;height:28px}
+.case p{margin:4px 0;color:var(--mute)}
+.score{font-size:clamp(36px,6vw,56px);font-weight:900;line-height:1}
+.timer{font-size:clamp(48px,9vw,84px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.steps{display:flex;gap:8px;margin:12px 0}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--hi)}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;background:var(--hi);border-radius:7px;transition:width .4s}
+.bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.usage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:44px;font-size:14px;font-weight:700}
+.seg button.sel{background:var(--hi);color:#fff}
+.their{grid-column:1/-1;font-size:15px;color:var(--mute);display:none}
+.show .their{display:block}
+/* sources */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools input{flex:1 1 240px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:44px;font-size:16px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.src{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.src .no{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;padding-top:2px}
+.src .ref{font-weight:600}
+.src .why{color:var(--mute);font-size:15px;margin-top:3px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--panel2);color:var(--hi);margin:6px 6px 0 0}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical;margin-top:6px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:10px 0 16px;align-items:start}
+figure{margin:0}figure img{width:100%;border-radius:10px;display:block}figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.poster{width:100%;border-radius:8px;display:block;margin-top:8px}
+.ck{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);margin-top:4px}.ck input{width:20px;height:20px}
+.fiche{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+table.sum{width:100%;border-collapse:collapse;font-size:15px}table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}table.sum th{color:var(--mute)}
+.ex .art{background-size:cover}
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;height:92px;background:var(--side);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:14px;padding:0 16px;z-index:5}
+.now{display:flex;align-items:center;gap:12px}
+.now img{width:56px;height:56px;border-radius:6px;flex:none}
+.now b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now span{font-size:13px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctr{display:flex;flex-direction:column;align-items:center;gap:4px}
+.btns{display:flex;align-items:center;gap:6px}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.ib:hover{color:var(--ink)}
+.ib svg{width:22px;height:22px}
+.pp{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.pp svg{width:20px;height:20px}
+.prog{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.track{position:relative;flex:1;height:18px;cursor:pointer;display:flex;align-items:center}
+.track .rail{position:absolute;left:0;right:0;height:5px;border-radius:3px;background:var(--line)}
+.track .fill{position:absolute;left:0;height:5px;border-radius:3px;background:var(--ink);width:0}
+.track:hover .fill{background:var(--hi)}
+.track .mk{position:absolute;width:2px;height:9px;background:var(--mute);opacity:.6}
+.right{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.right select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;font-size:14px}
+.right input[type=range]{width:100px}
+.load{font-size:14px}
+.empty{font-size:14px;color:var(--mute);text-align:center}
+.mob{display:none}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr);padding-bottom:150px}
+ aside{display:none}
+ .mob{display:flex;position:fixed;left:0;right:0;bottom:92px;background:var(--side);border-top:1px solid var(--line);z-index:5}
+ .mob a{flex:1;text-align:center;padding:8px 2px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+ .mob a.on{color:var(--ink)}.mob svg{width:22px;height:22px}
+ .player{grid-template-columns:minmax(0,1fr) auto;height:92px}
+ .ctr{grid-column:1/-1;grid-row:2;display:none}
+ .right .vol,.right select{display:none}
+ .mprog{position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--line)}.mprog i{display:block;height:100%;background:var(--hi);width:0}
+}
+@media(min-width:861px){.mprog,.mplay{display:none}}
+@media(max-width:600px){
+ .hero{flex-direction:column;align-items:flex-start}
+ .tracks .d{display:none}
+ .bar{grid-template-columns:90px minmax(0,1fr) 42px}
+ .usage{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+ <symbol id="i-game" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 16h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.4-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3A2 2 0 0 0 12 6a2 2 0 0 0-2 2H8a4 4 0 1 1 7.1 2.3"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v16h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4zm2 2v12h4a4 4 0 0 1 1 .2V6a1 1 0 0 0-1-1zm12 0h-4a1 1 0 0 0-1 1v11.2a4 4 0 0 1 1-.2h4z"/></symbol>
+ <symbol id="i-team" viewBox="0 0 24 24"><path fill="currentColor" d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M9 13c-3.3 0-7 1.6-7 4v3h14v-3c0-2.4-3.7-4-7-4m7 0c-.4 0-.8 0-1.2.1 1.3.9 2.2 2.2 2.2 3.9v3h5v-3c0-2.2-3.4-4-6-4"/></symbol>
+ <symbol id="i-b15" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8"/><text x="12" y="16.5" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor">15</text></symbol>
+ <symbol id="i-f15" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8"/><text x="12" y="16.5" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor">15</text></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h2v14H6zm3 7 10 7V5z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M16 5h2v14h-2zM5 19l10-7L5 5z"/></symbol>
+ <symbol id="i-img" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v16H4zm2 2v9l4-4 3 3 2-2 3 3V6zm9 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h8V3z"/></symbol>
+ <symbol id="i-text" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5z"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z"/></symbol>
+ <symbol id="i-film" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v16H4zm2 2v2h2V6zm10 0v2h2V6zM6 10v4h2v-4zm10 0v4h2v-4zM6 16v2h2v-2zm10 0v2h2v-2z"/></symbol>
+ <symbol id="i-voice" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v7a3 3 0 0 0 3 3m5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9z"/></symbol>
+ <symbol id="i-poster" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h14v20H5zm2 2v9h10V4zm0 11v2h10v-2zm0 3v2h6v-2z"/></symbol>
+</svg>
+
+<div class="app">
+ <aside>
+  <div class="brand"><img src="cover.jpg" alt=""><span>Homo<br>Numericus</span></div>
+  <nav class="nav" aria-label="Navigation principale">
+   <a href="#episode" data-v="episode"><svg><use href="#i-home"/></svg>Épisode</a>
+   <a href="#exercices" data-v="exercices"><svg><use href="#i-game"/></svg>Joue avec nous</a>
+   <a href="#sources" data-v="sources"><svg><use href="#i-book"/></svg>Sources</a>
+   <a href="#equipe" data-v="equipe"><svg><use href="#i-team"/></svg>Le projet</a>
+  </nav>
+  <div class="sidebox"><b>Cultures et enjeux du numérique</b>Exploration collective · Sciences Po · automne 2026</div>
+ </aside>
+
+ <main id="main">
+  <!-- ÉPISODE -->
+  <section class="view" id="v-episode">
+   <div class="hero">
+    <img src="cover.jpg" alt="Pochette Homo Numericus : silhouette blanche avec un ordinateur portable à la place de la tête">
+    <div>
+     <div class="kicker">Podcast · Épisode 1</div>
+     <h1>Comment reconnaît-on et apprécie-t-on les contenus générés par IA ?</h1>
+     <div class="meta"><strong>Homo Numericus</strong> · Johana Croquet, Noé Boghossian, Tijani Limam · <span id="durTxt">Durée à venir</span></div>
+    </div>
+   </div>
+   <div class="band">
+    <div class="actions">
+     <button class="bigplay" id="heroPlay" aria-label="Lire l'épisode"><svg><use href="#i-play"/></svg></button>
+     <a class="pill" href="#exercices" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Faire les exercices</a>
+     <label class="pill load" style="display:inline-flex;align-items:center" id="loadLbl">Charger le fichier audio<input type="file" accept="audio/*" id="file" hidden></label>
+    </div>
+    <table class="tracks" id="tracks"></table>
+   </div>
+   <div class="band">
+    <h2>À propos de l'épisode</h2>
+    <div class="about">
+     <p>Face à un poème, une photo, une musique ou un e-mail dont on ne leur dit pas l'origine, comment des personnes d'âges et d'habitudes numériques différents décident-elles si c'est l'œuvre d'une IA générative ? Sur quels indices s'appuient-elles, avec quelle certitude, et que devient leur jugement une fois l'origine révélée ?</p>
+     <p>Pour y répondre, nous avons mené <strong>deux séances d'ateliers en famille</strong> : l'une avec des grands-parents (génération baby-boom) et des parents (génération X), l'autre avec une mère (génération X) et un frère (génération Z). Au programme : du « vrai ou faux », du brainrot, des affiches de marché, une recherche chronométrée et l'affaire Thélyson Orélien. Ces séances ne prétendent pas représenter des générations entières : ce sont des pistes, pas des statistiques.</p>
+    </div>
+   </div>
+   <div class="band">
+    <h2>Ce qu'on a découvert</h2>
+    <p class="lead">Dans nos deux ateliers, les participants se sont souvent trompés sur ce qui venait d’une IA. Pourtant, savoir qu’un humain était derrière un contenu comptait beaucoup pour eux. Cela variait selon les personnes et les usages, bien plus que selon l’âge.</p>
+    <div class="finds" id="finds"></div>
+    <p class="note">Deux séances en famille avec peu de participants&#8239;: ce sont des pistes, pas des résultats généralisables.</p>
+   </div>
+  </section>
+
+  <!-- EXERCICES -->
+  <section class="view" id="v-exercices">
+   <div class="band" style="padding-top:clamp(28px,5vw,56px)">
+    <h2 style="font-size:clamp(32px,5vw,48px)">Joue avec nous</h2>
+    <p class="about">Les six exercices proposés pendant nos interviews, à refaire chez toi, plus un bilan. Réponds d'abord, puis découvre la bonne réponse… et ce qu'ont répondu nos participants.</p>
+    <div class="exlist" id="exlist"></div>
+    <div id="exbox"></div>
+   </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="view" id="v-sources">
+   <div class="band" style="padding-top:clamp(28px,5vw,56px)">
+    <h2 style="font-size:clamp(32px,5vw,48px)">Sources</h2>
+    <p class="about">Toutes les références mobilisées dans l'épisode et pendant la préparation des ateliers.</p>
+    <div class="tools"><input id="q" type="search" placeholder="Rechercher un auteur, un titre, un thème…" aria-label="Rechercher dans les sources"></div>
+    <div class="tools" id="chips"></div>
+    <div id="srcList"></div>
+   </div>
+  </section>
+
+  <!-- PROJET -->
+  <section class="view" id="v-equipe">
+   <div class="band" style="padding-top:clamp(28px,5vw,56px)">
+    <h2 style="font-size:clamp(32px,5vw,48px)">Le projet</h2>
+    <div class="grid">
+     <div class="card"><h3>Johana Croquet</h3><ul class="roles"><li>Voix du podcast</li><li>Séance n°1 : grands-parents, grand-tante et parents</li><li>Conception des exercices et du protocole d'entretiens semi-directifs</li></ul></div>
+     <div class="card"><h3>Tijani Limam</h3><ul class="roles"><li>Voix du podcast</li><li>Séance n°2 : mère et frère</li><li>Conception des exercices et du protocole d'entretiens semi-directifs</li><li>Montage et mise en forme du podcast</li><li>Création du site web</li></ul></div>
+     <div class="card"><h3>Noé Boghossian</h3><ul class="roles"><li>Voix du podcast</li><li>Montage et mise en forme du podcast</li><li>Conception des exercices et du protocole d'entretiens semi-directifs</li></ul></div>
+    </div>
+   </div>
+   <div class="band">
+    <h2>Méthode</h2>
+    <div class="about">
+     <p>Enquête qualitative exploratoire : recherche documentaire, puis ateliers semi-directifs en famille. Chaque séance suit la même trame : présentation de contenus d'origine documentée (IA ou non), hypothèse sur leur origine, justification et degré de certitude, puis discussion après révélation.</p>
+     <p><strong>Les six activités :</strong> 1) distinguer l'IA (poèmes, images, musiques, voix, bandes-annonces) ; 2) le brainrot et L'Île de la Skibidi Tentafruit ; 3) l'usage de l'IA dans l'art, avec deux affiches de marché ; 4) usage pro ou créatif, avec des débuts de roman et des e-mails ; 5) réflexes de recherche, fiabilité et dépendance à l'IA ; 6) où placer notre confiance, avec l'extrait de <em>C'était ça ou mourir</em> dévoilé en trois temps.</p>
+    </div>
+   </div>
+   <div class="band">
+    <h2>Limites</h2>
+    <div class="about">
+     <p>Un échantillon familial et restreint, un contexte informel, des réactions de l'animateur parfois visibles, des réponses qui se croisent et un effet de cadrage propre au format « vrai / faux ». L'âge n'explique pas tout : le genre, la classe sociale et la familiarité avec le numérique jouent aussi, sans que nous puissions les isoler.</p>
+     <p>Enregistrements réalisés avec l'accord des participants.</p>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<nav class="mob" aria-label="Navigation">
+ <a href="#episode" data-v="episode"><svg><use href="#i-home"/></svg>Épisode</a>
+ <a href="#exercices" data-v="exercices"><svg><use href="#i-game"/></svg>Exercices</a>
+ <a href="#sources" data-v="sources"><svg><use href="#i-book"/></svg>Sources</a>
+ <a href="#equipe" data-v="equipe"><svg><use href="#i-team"/></svg>Projet</a>
+</nav>
+
+<div class="player" role="region" aria-label="Lecteur">
+ <div class="mprog"><i id="mfill"></i></div>
+ <div class="now"><img src="cover.jpg" alt=""><div><b id="npT">Comment reconnaît-on l'IA ?</b><span id="npC">Homo Numericus</span></div></div>
+ <div class="ctr">
+  <div class="btns">
+   <button class="ib" id="prev" aria-label="Chapitre précédent"><svg><use href="#i-prev"/></svg></button>
+   <button class="ib" id="b15" aria-label="Reculer de 15 secondes"><svg><use href="#i-b15"/></svg></button>
+   <button class="pp" id="pp" aria-label="Lecture"><svg><use href="#i-play"/></svg></button>
+   <button class="ib" id="f15" aria-label="Avancer de 15 secondes"><svg><use href="#i-f15"/></svg></button>
+   <button class="ib" id="next" aria-label="Chapitre suivant"><svg><use href="#i-next"/></svg></button>
+  </div>
+  <div class="prog"><span id="cur">0:00</span><div class="track" id="trk" role="slider" aria-label="Position" tabindex="0"><div class="rail"></div><div id="marks"></div><div class="fill" id="fill"></div></div><span id="tot">–:––</span></div>
+ </div>
+ <div class="right">
+  <button class="pp mplay" id="pp2" aria-label="Lecture"><svg><use href="#i-play"/></svg></button>
+  <select id="spd" aria-label="Vitesse"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>
+  <input class="vol" type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+ </div>
+</div>
+<audio id="au" preload="metadata" src="episode.mp3"></audio>
+
+<script>
+{
+/* ===== Chapitres : remplacer null par le début de chaque chapitre, en secondes (ex. 312) ===== */
+const CHAPTERS=[
+ {t:"Accroche : l'IA partout",d:"Affiches de commerces et de villes, usages à l'école : des images qui se ressemblent toutes.",start:0},
+ {t:"Notre démarche",d:"Le projet, les six activités, les deux séances en famille.",start:302},
+ {t:"I. Des indices qui se retournent",d:"Poèmes, images, musiques, e-mails : le même indice sert à conclure dans les deux sens.",start:840},
+ {t:"II. Le prix de l'humain",d:"Affiches « faites main », brainrot, affaire Orélien : l'origine humaine comme critère de valeur.",start:1650},
+ {t:"III. Chercher oui, créer non ?",d:"Le résumé IA de Google, les e-mails, les deepfakes : tout dépend de l'usage.",start:2190},
+ {t:"Conclusion et limites",d:"Ce que nos ateliers montrent, et ce qu'ils ne permettent pas de dire.",start:2490}
+];
+const timed=()=>CHAPTERS.every(c=>Number.isFinite(c.start));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{if(!isFinite(s))return'–:––';s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const store={get(k,d){try{const v=localStorage.getItem('hn-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('hn-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== Routage ===== */
+const views=['episode','exercices','sources','equipe'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'episode';
+ $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ $$('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#main').scrollTop=0}
+addEventListener('hashchange',route);route();
+
+/* ===== Lecteur ===== */
+const au=$('#au');let hasAudio=false;
+function chapDur(i){const n=CHAPTERS[i+1];const end=n?n.start:(isFinite(au.duration)?au.duration:NaN);return end-CHAPTERS[i].start}
+function renderTracks(){
+ $('#tracks').innerHTML=CHAPTERS.map((c,i)=>`<tr data-i="${i}" tabindex="0"><td class="n">${i+1}</td><td><span class="t">${esc(c.t)}</span><span class="d">${esc(c.d)}</span></td><td class="tm">${timed()?fmt(c.start):''}</td></tr>`).join('');
+ $$('#tracks tr').forEach(r=>{const go=()=>seekChap(+r.dataset.i);r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+renderTracks();
+function curChap(){if(!timed())return -1;let k=0;CHAPTERS.forEach((c,i)=>{if(au.currentTime>=c.start)k=i});return k}
+function needAudio(){if(hasAudio)return false;$('#npC').textContent="Aucun audio : chargez le fichier de l'épisode";$('#file').click();return true}
+function seekChap(i){if(needAudio())return;if(!timed()){play();return}i=Math.max(0,Math.min(CHAPTERS.length-1,i));au.currentTime=CHAPTERS[i].start;play()}
+function play(){if(needAudio())return;au.play().catch(()=>{})}
+function toggle(){if(au.paused)play();else au.pause()}
+['#pp','#pp2','#heroPlay'].forEach(s=>$(s).onclick=toggle);
+$('#b15').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15)};
+$('#f15').onclick=()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+15)};
+$('#prev').onclick=()=>{if(!timed()){au.currentTime=0;return}const k=curChap();seekChap(au.currentTime-CHAPTERS[k].start>3?k:k-1)};
+$('#next').onclick=()=>{if(timed())seekChap(curChap()+1)};
+$('#spd').onchange=e=>au.playbackRate=+e.target.value;
+$('#vol').oninput=e=>au.volume=+e.target.value;
+function setIcons(){const ic=au.paused?'#i-play':'#i-pause',l=au.paused?'Lecture':'Pause';
+ ['#pp','#pp2','#heroPlay'].forEach(s=>{$(s).innerHTML=`<svg><use href="${ic}"/></svg>`;$(s).setAttribute('aria-label',l)})}
+au.addEventListener('play',setIcons);au.addEventListener('pause',setIcons);
+function onMeta(){hasAudio=true;$('#tot').textContent=fmt(au.duration);$('#durTxt').textContent=Math.round(au.duration/60)+' min';
+ $('#loadLbl').style.display='none';
+ $('#marks').innerHTML=!timed()?'':CHAPTERS.slice(1).filter(c=>c.start<au.duration).map(c=>`<span class="mk" style="left:${c.start/au.duration*100}%"></span>`).join('');
+ const t=store.get('pos',0);if(t>5&&t<au.duration-5)au.currentTime=t}
+au.addEventListener('loadedmetadata',onMeta);if(au.readyState>=1)onMeta();
+au.addEventListener('timeupdate',()=>{const p=au.duration?au.currentTime/au.duration*100:0;$('#fill').style.width=p+'%';$('#mfill').style.width=p+'%';
+ $('#cur').textContent=fmt(au.currentTime);const k=curChap();$('#npC').textContent=k<0?'Homo Numericus · Épisode 1':`Chapitre ${k+1} · ${CHAPTERS[k].t}`;
+ $$('#tracks tr').forEach((r,i)=>r.classList.toggle('cur',i===k));if(Math.round(au.currentTime)%5===0)store.set('pos',au.currentTime)});
+au.addEventListener('error',()=>{hasAudio=false});
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;au.src=URL.createObjectURL(f);au.load()};
+const trk=$('#trk');
+trk.onclick=e=>{if(needAudio())return;const r=trk.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration};
+trk.onkeydown=e=>{if(e.key==='ArrowRight')au.currentTime+=5;if(e.key==='ArrowLeft')au.currentTime-=5};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();toggle()}});
+
+/* ===== Découvertes ===== */
+const FINDS=[
+ {k:"Partie I",ch:2,h:"On se trompe souvent, et pas toujours dans le même sens",p:"Le même poème a été jugé humain dans une séance et artificiel dans l’autre, parce qu’il paraissait « trop chargé ». Une vraie photo de désert a été prise pour de l’IA parce que l’oasis n’avait pas de palmier.",q:"D’habitude, quand il y a une oasis, c’est un palmier.",who:"la mère, séance 2",src:"Cooke et al. (2025) montrent que, face à des images, des vidéos ou des sons, on fait à peine mieux que le hasard."},
+ {k:"Partie I",ch:2,h:"Même les vrais contenus finissent par paraître faux",p:"Plusieurs vraies photos ont été classées comme IA. Le mail d’une enseignante, écrit par elle, a été pris pour un texte généré parce qu’il était long et très soigné. On se met alors à chercher les petites maladresses pour se rassurer.",q:"Trop long et trop solennel.",who:"à propos du vrai mail, séance 1",src:"Brian Christian appelle ça le « Turing inversé » (The Most Human Human, 2011)."},
+ {k:"Partie II",ch:3,h:"Savoir qu’un humain est derrière change le jugement",p:"Une mère préfère l’affiche dessinée parce qu’elle s’attend à des produits faits main. Le brainrot est encore plus rejeté parce qu’il n’est fait par personne. Pour le roman d’Orélien, le simple soupçon d’IA suffit à faire baisser l’avis de certains. Un grand-père trouve pourtant que l’affiche IA fait très bien l’affaire.",q:"Surtout que c’est même pas fait par quelqu’un.",who:"le frère, à propos du brainrot",src:"Pour Spence (1973), un signal est crédible quand il demande un effort. Barthes, lui, annonçait en 1968 la « mort de l’auteur »."},
+ {k:"Partie II",ch:3,h:"L’âge n’explique pas tout",p:"Le frère, le plus jeune de nos participants, rejette le brainrot autant que sa mère. Sur Orélien, en revanche, ils ne sont pas d’accord : lui parle de mensonge, elle d’une aide pour les recherches. La différence semble plutôt venir du fait de regarder ou non ce genre de contenus.",q:"C’est pas mentir. Il a fait des recherches supplémentaires.",who:"la mère, à propos d’Orélien",src:"Bourdieu, dans La Distinction (1979), montre que nos goûts dépendent aussi de notre position sociale."},
+ {k:"Partie III",ch:4,h:"On critique le résumé IA… après l’avoir utilisé",p:"Pour la recherche sur Standing Rock, la réponse a été trouvée en une vingtaine de secondes dans le résumé IA de Google, sans ouvrir aucun site. C’est seulement ensuite que les participants ont dit qu’il fallait vérifier. Ils acceptent l’IA pour chercher, écrire un mail ou aider quelqu’un, beaucoup moins pour écrire un roman.",q:"Tu peux utiliser l’IA, mais que ce soit vraiment fait par toi.",who:"la mère, séance 2",src:"Selon le Pew Research Center (2025), on clique moins sur les liens quand un résumé IA s’affiche."}
+];
+const fr=s=>esc(s).replace(/ ([;:!?»])/g,'\u202f$1').replace(/« /g,'«\u202f');
+$('#finds').innerHTML=FINDS.map(f=>`<article class="find"><span class="tag">${esc(f.k)}</span><h3>${fr(f.h)}</h3><p>${fr(f.p)}</p><blockquote>« ${fr(f.q)} »<cite>${esc(f.who)}</cite></blockquote><p class="fsrc">${fr(f.src).replace(/(The Most Human Human|La Distinction)/,'<em>$1</em>')}</p><button class="pill lis" data-ch="${f.ch}"><svg width="14" height="14"><use href="#i-play"/></svg> Écouter ce passage${timed()?` · ${fmt(CHAPTERS[f.ch].start)}`:''}</button></article>`).join('');
+$$('#finds .lis').forEach(b=>b.onclick=()=>seekChap(+b.dataset.ch));
+
+/* ===== Exercices ===== */
+const EX=[
+ {id:'distinguer',img:'ill-distinguer.svg',t:"Distinguer l'IA",s:'Texte · image · son · vidéo',c:'linear-gradient(135deg,#3a7fe0,#0a1a5c)',l:'IA ?'},
+ {id:'brainrot',t:'Le brainrot',s:"L'Île de la Tentafruit",img:'ill-brainrot.svg'},
+ {id:'art',t:"L'IA dans l'art",s:'Deux affiches de marché',img:'ill-art.svg'},
+ {id:'usage',img:'ill-usage.svg',t:'Usage pro ou créatif ?',s:'Roman et e-mails',c:'linear-gradient(135deg,#1b3ea0,#000a45)',l:'@'},
+ {id:'recherche',img:'ill-recherche.svg',t:'5 minutes chrono',s:'Recherche et fiabilité',c:'linear-gradient(135deg,#6aa6ff,#1b3ea0)',l:'5:00'},
+ {id:'orelien',img:'ill-orelien.svg',t:'Où placer notre confiance ?',s:"L'affaire Orélien, en 3 temps",c:'linear-gradient(135deg,#0b1540,#3a7fe0)',l:'%'},
+ {id:'limite',img:'ill-limite.svg',t:'Bilan : ta limite',s:'Quels usages acceptes-tu ?',c:'linear-gradient(135deg,#2a5fc4,#040a22)',l:'≠'}
+];
+const done=store.get('done',{});
+function renderExList(){$('#exlist').innerHTML=EX.map((e,i)=>`<button class="ex" data-id="${e.id}">${e.img?`<div class="art" style="background:#000 url(${e.img}) center/cover"></div>`:`<div class="art" style="background:${e.c}">${e.l}</div>`}<b>${i+1}. ${esc(e.t)}</b><span class="${done[e.id]?'done':''}">${done[e.id]?'Terminé ✓':esc(e.s)}</span></button>`).join('');
+ $$('.ex').forEach(b=>b.onclick=()=>openEx(b.dataset.id))}
+function markDone(id){done[id]=1;store.set('done',done);renderExList()}
+renderExList();
+function openEx(id){const box=$('#exbox');box.innerHTML='<div class="panel" id="exp"></div>';const p=$('#exp');
+ ({distinguer:exDist,brainrot:exBrain,art:exArt,usage:exUsage,recherche:exRech,orelien:exOrel,limite:exLimite})[id](p);p.scrollIntoView({block:'start'})}
+const head=(p,t,intro)=>{p.innerHTML=`<button class="pill back">← Tous les exercices</button><h2>${t}</h2>${intro?`<p class="about">${intro}</p>`:''}<div id="body"></div>`;p.querySelector('.back').onclick=closeEx;return $('#body')};
+const seg=(name,opts)=>`<div class="seg" data-q="${name}">${opts.map(o=>`<button type="button">${o}</button>`).join('')}</div>`;
+function bindSeg(root,sel){root.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));sel[g.dataset.q]=b.textContent;root.dispatchEvent(new Event('segchange'))}))}
+const YT=u=>`<a class="pill" href="${u}" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Regarder sur YouTube ↗</a>`;
+/* choix binaire réutilisable : cartes A/B, puis révélation */
+function pairQuiz(root,{items,ask,answer,reveal,onDone,render}){let pick=null;
+ root.innerHTML=`<p><strong>${ask}</strong></p><div class="poems">${items.map((x,i)=>`<button class="poem" data-i="${i}">${render(x,i)}</button>`).join('')}</div>
+ <label class="sl">Ta certitude : <span class="cv">50</span> %</label><input class="conf" type="range" min="0" max="100" value="50" aria-label="Certitude">
+ <div class="actions" style="margin-top:12px"><button class="pill solid go" disabled>Révéler</button></div><div class="res"></div>`;
+ const cs=root.querySelector('.conf');cs.oninput=()=>root.querySelector('.cv').textContent=cs.value;
+ const cards=[...root.querySelectorAll('.poem')];
+ cards.forEach(b=>b.onclick=()=>{pick=+b.dataset.i;cards.forEach(x=>x.classList.toggle('pick',x===b));root.querySelector('.go').disabled=false});
+ root.querySelector('.go').onclick=()=>{const ok=pick===answer;cards.forEach((b,i)=>{b.classList.remove('pick');b.classList.add(i===answer?'ok':'ko')});
+  root.querySelector('.res').innerHTML=`<div class="reveal ${ok?'ok':'ko'}"><p><strong>${ok?'Bien vu !':'Piégé·e !'}</strong> ${reveal}</p></div>`;onDone&&onDone()}}
+
+/* 1. Distinguer l'IA */
+const POEMS=[
+ {t:"Nocturne",x:`La Seine charrie un or de réverbères
+Ton rire s'est brisé comme un verre
+Les péniches s'en vont vers des villes sans nom
+Et mon amour avec elles à l'horizon
+
+Novembre ferme les boîtes des quais
+Comme on ferme les yeux d'un mort distrait
+Les feuilles mortes jouent de l'accordéon
+Et le fleuve emporte la chanson
+
+Ô Paris tes clochers sonnent des heures étrangères
+Un mendiant étoile la nuit de sa misère
+J'ai bu l'absinthe verte de ton nom
+Elle a fait fleurir des pensées dans ma raison
+
+Et je marche sans ponctuation dans la nuit claire
+Passent les jours passent les semaines
+Ni temps passé ni les amours reviennent
+Sous le pont la Seine continue
+
+Paris, novembre 1912`},
+ {t:"Crépuscule",x:`Frôlée par les ombres des morts
+Sur l'herbe où le jour s'exténue
+L'arlequine s'est mise nue
+Et dans l'étang mire son corps
+
+Un charlatan crépusculaire
+Vante les tours que l'on va faire
+Le ciel sans teinte est constellé
+D'astres pâles comme du lait
+
+Sur les tréteaux l'arlequin blême
+Salue d'abord les spectateurs
+Des sorciers venus de Bohême
+Quelques fées et les enchanteurs
+
+Ayant décroché une étoile
+Il la manie à bras tendu
+Tandis que des pieds un pendu
+Sonne en mesure les cymbales
+
+L'aveugle berce un bel enfant
+La biche passe avec ses faons
+Le nain regarde d'un air triste
+Grandir l'arlequin trismégiste`}];
+const CASES=[
+ {ic:'i-img',x:"Un paysage photographié, avec une végétation un peu étrange au premier plan.",ai:true,r:"La mère pensait IA ; le frère, « une vraie photo, l'IA l'aurait trop détaillée ».",k:"L'indice du « trop parfait » et celui du « bizarre » se contredisent."},
+ {ic:'i-img',x:"Un désert avec une oasis… mais sans aucun palmier.",ai:false,r:"Jugée IA : « d'habitude, quand il y a une oasis, il y a un palmier ».",k:"On compare à ce qu'on croit savoir du réel, pas au réel."},
+ {ic:'i-img',x:"Un dessin au trait très simple, presque un logo.",ai:false,r:"La mère a dit IA (« trop simple »), le frère humain.",k:"La simplicité est lue tantôt comme humaine, tantôt comme machinale."},
+ {ic:'i-img',x:"Une plage où le sable semble surélevé par rapport à l'eau.",ai:false,r:"Les deux participants ont conclu à l'IA : « c'est pas normal, la plage, là ».",k:"Un effet de perspective suffit à faire douter d'une vraie photo."},
+ {ic:'i-note',x:"Un morceau où l'on entend basse, batterie et plusieurs instruments.",ai:false,r:"Le frère (et l'animateur) ont dit IA ; la mère, humain, car « on entend chaque instrument ».",k:"Être sûr de soi ne garantit pas d'avoir raison."},
+ {ic:'i-note',x:"Une chanson en anglais au son très lisse, comme une « musique libre de droits générique ».",ai:true,r:"Repérée dans la séance 1 : le timbre semblait légèrement synthétique.",k:"Le « trop lisse » alerte plus que l'erreur technique."},
+ {ic:'i-voice',x:"Deux voix lisent la même phrase en anglais. La voix B paraît moins « présente ».",ai:true,r:"Repérée : « la A, c'est comme si tu allais parler à la personne ».",k:"Les voix « trop propres » sont bien détectées."}
+];
+function exDist(p){const b=head(p,"Distinguer l'IA","Quatre formats, une même question : humain ou IA ? Choisis un onglet.");
+ b.innerHTML=`<div class="tools" id="tabs">${['Texte','Images, musique, voix','Vidéo'].map((t,i)=>`<button class="chip${i?'':' on'}" data-t="${i}">${t}</button>`).join('')}</div><div id="tab"></div>`;
+ const tabs=[tText,tMedia,tVideo];$$('#tabs .chip').forEach(c=>c.onclick=()=>{$$('#tabs .chip').forEach(x=>x.classList.toggle('on',x===c));tabs[+c.dataset.t]($('#tab'))});tText($('#tab'));
+ function tText(r){pairQuiz(r,{items:POEMS,ask:"Parmi ces textes, un poème d'Apollinaire (1880-1918) et un autre fait par IA. Clique sur le poème authentique.",answer:1,
+  render:(x,i)=>`<h3>${i+1}. ${x.t}</h3>${esc(x.x)}`,
+  reveal:`Le vrai poème est <strong>« Crépuscule »</strong>, publié dans <em>Alcools</em> en 1913 (« trismégiste » signifie « trois fois très grand »). « Nocturne » a été généré par IA… avec deux vrais vers du <em>Pont Mirabeau</em> glissés dedans (« Passent les jours passent les semaines… »).<br><br><strong>Nos participants :</strong> piégés dans les deux séances, mais en sens inverse. Chez Johana, les grands-parents ont choisi « Nocturne », au vocabulaire « plus représentatif de l'époque ». Chez Tijani, la mère a jugé « Crépuscule » artificiel car « trop chargé » ; le frère l'a reconnu pour sa langue « plus soutenue ». Même indice, conclusions opposées.`,
+  onDone:()=>markDone('distinguer')})}
+ function tMedia(r){const ans={};
+  r.innerHTML=`<p class="about">Pendant les ateliers, ces tests ont été faits sur le jeu en ligne <strong>IA ou pas ?</strong> de Sightengine. Fais-le toi aussi, puis devine ce qu'étaient les cas rencontrés par nos participants.</p>
+  <p><a class="pill solid" href="https://sightengine.com/ia-ou-pas" style="text-decoration:none;display:inline-flex;align-items:center">Jouer à « IA ou pas ? » sur Sightengine ↗</a></p><div id="cl"></div><div id="sc"></div>`;
+  $('#cl').innerHTML=CASES.map((c,i)=>`<div class="case" id="c${i}"><div class="ic"><svg><use href="#${c.ic}"/></svg></div><div><h3>${esc(c.x)}</h3><div class="choice"><button class="pill" data-a="1">IA</button><button class="pill" data-a="0">Humain / réel</button></div><div class="out"></div></div></div>`).join('');
+  CASES.forEach((c,i)=>{const el=$('#c'+i);el.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{if(i in ans)return;ans[i]=(btn.dataset.a==='1')===c.ai;btn.classList.add('sel');
+   el.querySelector('.out').innerHTML=`<div class="reveal ${ans[i]?'ok':'ko'}"><p><strong>${c.ai?"C'était de l'IA.":'C\'était humain / réel.'}</strong> ${esc(c.r)}</p><p style="color:var(--mute)">${esc(c.k)}</p></div>`;
+   if(Object.keys(ans).length===CASES.length){const s=Object.values(ans).filter(Boolean).length;$('#sc').innerHTML=`<div class="panel" style="text-align:center"><div class="score">${s} / ${CASES.length}</div><p class="about" style="margin:8px auto 0">Les erreurs de nos participants portent surtout sur des contenus <strong>réels</strong> pris pour de l'IA : la méfiance déborde sur le vrai.</p></div>`}})})}
+ function tVideo(r){const V=[{t:'Bande-annonce 1',u:'https://www.youtube.com/watch?v=i4-YbWQT5WA'},{t:'Bande-annonce 2',u:'https://www.youtube.com/watch?v=0LW6smaU3Xw'}];
+  r.innerHTML=`<p class="about">Deux bandes-annonces de films chinois, choisies pour que personne ne connaisse les films à l'avance. Regarde-les toutes les deux.</p><div class="actions">${V.map(v=>`<span><strong>${v.t}</strong> &nbsp;${YT(v.u)}</span>`).join('')}</div><div id="vq"></div>
+  <label class="sl" for="cine">Que penses-tu d'un cinéma fait par IA ? Cet usage te satisferait-il ?</label><textarea id="cine" rows="3" placeholder="Ton avis…"></textarea><div id="vr"></div>`;
+  pairQuiz($('#vq'),{items:V,ask:'Laquelle a été générée par IA ?',answer:0,render:x=>`<h3>${x.t}</h3>`,
+   reveal:`La <strong>bande-annonce 1</strong> était générée par IA ; la 2 est un vrai film.<br><br><strong>Nos participants</strong> l'ont repérée dans les deux séances : « trop d'effets spéciaux, tu peux pas faire ça en vrai », « tout est fait sur fond vert ». Dans la séance 1, on remarque aussi les traits lisses et uniformes du personnage. La discussion glisse ensuite vers la frontière entre effets spéciaux et IA, et vers une question : le public saurait-il voir la différence, et ressentirait-il les mêmes émotions ?`})}}
+
+/* 2. Brainrot */
+function exBrain(p){const b=head(p,"Le brainrot","Le « brain rot » (mot de l'année 2024 pour Oxford) désigne ces contenus absurdes, souvent générés par IA, qui inondent les réseaux. Découvre-les comme nos participants.");
+ const sel={};
+ b.innerHTML=`<div class="duo"><figure><img src="brainrot.jpg" alt="Planches de personnages brainrot italiens générés par IA : Tralalero Tralala (requin en baskets), Ballerina Cappuccina (tasse danseuse), Tung Tung Tung Sahur, Bombombini Gusini…"><figcaption>Les personnages du « brainrot italien », tous générés par IA.</figcaption></figure>
+ <div><h3>L'Île de la Skibidi Tentafruit</h3><p class="about">Une parodie de télé-réalité peuplée de ces personnages.</p>${YT('https://www.youtube.com/watch?v=D7B10xv9jiI&t=8s')}
+ <h3 style="margin-top:18px">Idioms et symboles</h3><p class="about">« Skibidi toilet » · « Ohio » · le requin « Tralalero Tralala » · la tasse « Ballerina Cappuccina »…</p></div></div>
+ <div class="usage"><span>Ta réaction ?</span>${seg('a',['Amusant','Étrange','Déplaisant','Indifférent'])}</div>
+ <div class="usage"><span>Savoir que c'est fait par IA change-t-il ton avis ?</span>${seg('b',['Oui','Non'])}</div>
+ <div class="actions" style="margin-top:14px"><button class="pill solid" id="br">Voir les réactions de nos participants</button></div><div id="brr"></div>`;
+ bindSeg(b,sel);
+ $('#br').onclick=()=>{$('#brr').innerHTML=`<div class="reveal"><p>${sel.a?`Toi : <strong>${esc(sel.a)}</strong>. `:''}<strong>Séance 1 :</strong> la grand-tante et la grand-mère sont déconcertées et cherchent « ce que ça représente » ; le grand-père trouve ça amusant, sans plus, dans la lignée des caricatures et des pubs. <strong>Séance 2 :</strong> rejet unanime. La mère : « un truc débile, comme d'habitude », « c'est pour se moquer » ; le frère : « ça ne devrait pas être mis en avant », « c'est que la bêtise… surtout que c'est même pas fait par quelqu'un ». Le plus jeune est aussi sévère que sa mère : le clivage passe moins par l'âge qu'entre ceux qui consomment ces contenus et ceux qui ne les consomment pas.</p>
+ <p>Ici, la détection est immédiate : ce n'est pas un indice technique qui trahit l'IA, c'est l'impossible (un requin en baskets). Le risque perçu n'est pas d'être trompé, mais de voir la culture visuelle envahie d'images vides de sens : pour Baudrillard, le simulacre absolu, une image qui ne renvoie à rien.</p></div>`;markDone('brainrot')}}
+
+/* 3. Art */
+const POST=[{img:'affiche1.jpg',alt:"Affiche « Appel à exposants – Marché artisanal de Manduel », très chargée, photos de produits artisanaux"},{img:'affiche2.jpg',alt:"Affiche jaune illustrée « Marché bio & local – Tous à Labry ! », dessin de marché au trait"}];
+function exArt(p){const b=head(p,"L'IA dans l'art","Voici deux affiches pour un marché local. L'une a été générée par IA, l'autre dessinée par un ou une graphiste.");const sel={};
+ b.innerHTML=`<div id="aq"></div><div class="usage"><span>Laquelle te donne le plus envie d'y aller ?</span>${seg('e',['Affiche A','Affiche B','Aucune différence'])}</div>
+ <label class="sl" for="noai">Qu'en penses-tu ? L'intrusion de l'IA dans le marché artistique, le mouvement #NoAI…</label><textarea id="noai" rows="3" placeholder="Ton avis…"></textarea><div id="ar"></div>`;
+ bindSeg(b,sel);
+ pairQuiz($('#aq'),{items:POST,ask:'Laquelle a été générée par IA ?',answer:0,render:(x,i)=>`<h3>Affiche ${'AB'[i]}</h3><img src="${x.img}" alt="${x.alt}" class="poster">`,
+  reveal:`L'<strong>affiche A</strong> (marché artisanal de Manduel) est générée par IA. L'affiche B (marché bio et local de Labry) est une illustration réalisée par un ou une graphiste.<br><br><strong>Nos participants</strong> l'ont reconnue tout de suite. Séance 2 : le frère repère tout de suite celle « faite par quelqu'un qui a vraiment dessiné ». Pour la mère, l'affiche B, « c'est comme un artisan, c'est fait main… tu ne vas pas être déçu », alors que sur la A « on voit que tout est machiné ». Le frère nuance : pour annoncer un événement, l'IA se comprend ; pour mettre en avant son art, non. Il irait au marché dans les deux cas. Séance 1 : la mère regrette l'absence de singularité, mais pour le grand-père, l'affiche IA « fait le travail ». Et de plus en plus de villes et de commerces utilisent ce type d'affiche.<br><br>Le mouvement #NoAI rassemble des artistes qui refusent que leurs œuvres servent à entraîner des IA sans accord ni rémunération (voir le rapport du CSPLA, 2025, dans les sources).`,
+  onDone:()=>markDone('art')})}
+
+/* 4. Usage pro ou créatif */
+const FANTASY=`Chapitre premier : La Tisseuse de bruits
+
+À Vesperne, on ne se plaignait jamais du vent. Ce n'était pas une question de politesse : le vent appartenait à la Maison Aubier, et critiquer la propriété d'une Maison, même celle qui vous décoiffait, valait trois mois de silence légal.
+
+Odalie Marn le savait mieux que personne, car elle passait ses journées à l'écouter. Sur le toit de la Poste des Rumeurs, entre deux cheminées qui toussaient, elle triait les murmures de la ville comme d'autres trient les lentilles : les vrais d'un côté, les faux de l'autre, et dans le petit bol de verre, les secrets, qu'il fallait manipuler avec des gants.
+
+Elle avait dix-neuf ans, un manteau trop grand hérité d'un oncle dont on ne prononçait plus le nom, et une oreille gauche légèrement plus pointue que la droite, ce qui lui valait le surnom charmant de « l'Oreille de travers ». Odalie ne s'en offusquait pas. Une oreille de travers entend de travers, disait-on, et c'était bien pratique : personne ne se méfie de quelqu'un qu'on croit mal entendre.
+
+Ce matin-là, le vent des Aubier apporta une phrase qui n'aurait pas dû exister. Elle tomba dans le bol de verre avec un tintement de glaçon.
+
+« Le mariage aura lieu avant la prochaine lune. Elle ne doit pas savoir. »
+
+Odalie referma le couvercle avec précaution. Quelque part en contrebas, une cloche sonna l'heure de la soupe, et elle comprit avec une certaine contrariété que la phrase parlait d'elle.`;
+const MAILS=[
+ {t:"Cas 1 · Le bilan d'un atelier d'écriture",ans:1,items:[`Chères toutes,
+
+Je voulais d'abord vous remercier sincèrement pour votre implication tout au long du semestre dans cet atelier d'écriture. J'ai pris beaucoup de plaisir à lire l'ensemble des chapitres et, honnêtement, je suis assez impressionnée par ce que nous sommes parvenues à construire ensemble !
+
+Au fil des semaines, nous avons vu émerger non seulement une histoire cohérente, mais surtout un véritable univers narratif, avec une atmosphère forte, des personnages qui existent réellement, une tension psychologique qui fonctionne et, je crois, quelque chose d'assez singulier dans le résultat final. L'ensemble est intéressant, souvent très juste, parfois même franchement marquant. Et, le moins que l'on puisse dire, c'est que ce n'était pas gagné !
+
+Je ne sais pas encore exactement quelle forme pourrait prendre ce travail (ateliers ponctuels, travail éditorial partagé, reprises ciblées des chapitres, etc.), mais savoir qui souhaiterait continuer l'aventure me permettrait déjà d'y voir plus clair et de réfléchir plus concrètement à la suite.
+
+Il n'y a évidemment aucune obligation ; ce projet demanderait du temps et un vrai investissement collectif. Mais je pense sincèrement qu'il pourrait être très beau à mener jusqu'au bout.
+
+N'hésitez pas à me répondre simplement pour me dire si vous seriez partantes même de manière encore hésitante ou conditionnelle à ce stade.
+
+Encore bravo pour ce que vous avez produit cette année, et merci pour votre confiance tout au long de l'atelier !
+
+Bien à vous toutes,
+MF`,`Chères toutes,
+
+Je tenais à vous remercier chaleureusement pour votre engagement tout au long du semestre. J'ai eu beaucoup de plaisir à découvrir vos chapitres, et je suis très admirative du travail que nous avons accompli ensemble.
+
+Au fil des semaines, notre projet a pris forme : nous avons construit une histoire cohérente, mais aussi un univers singulier, porté par une atmosphère forte, des personnages auxquels on croit et une tension psychologique particulièrement réussie. Certains passages m'ont vraiment marquée. Le chemin parcouru est d'autant plus remarquable que le projet n'était pas gagné d'avance !
+
+Je ne sais pas encore quelle forme pourrait prendre la suite : des ateliers ponctuels, un travail éditorial collectif, des reprises ciblées de certains chapitres… Mais savoir qui aimerait poursuivre l'aventure m'aiderait à réfléchir aux possibilités et à la manière de les concrétiser.
+
+Il n'y a bien sûr aucune obligation. La suite demanderait du temps et un véritable investissement de chacune. Mais je crois que nous pourrions faire quelque chose de très beau en menant ce projet jusqu'au bout.
+
+N'hésitez pas à me répondre, même si votre intérêt est encore hésitant ou dépend de certaines conditions.
+
+Encore bravo pour tout ce que vous avez créé cette année, et merci pour votre confiance.
+
+Bien à vous toutes,
+MF`],r:"Le <strong>mail A</strong> est le vrai, écrit par l'enseignante ; le B est sa réécriture par IA.<br><br><strong>Nos participants</strong> (séance 1) se sont fait piéger : la version A leur a paru « trop longue et trop solennelle » pour être humaine. C'est l'effet « Turing inversé » : aujourd'hui, bien écrire peut rendre suspect."},
+ {t:"Cas 2 · Décaler un cours de conduite",ans:1,items:[`Bonjour,
+
+J'ai cours de conduite le samedi 21 octobre de 8h à 9h30 cependant, étant en vacances, je ne pourrais point m'y rendre. Pouvez-vous décaler ce cours pendant les vacances scolaires, de préférence le matin ? (Sauf le 30 et 31 octobre)
+
+Merci !`,`Bonjour,
+
+J'ai un cours de conduite prévu le samedi 21 octobre, de 8h à 9h30. Étant en vacances ce jour-là, je ne pourrai malheureusement pas m'y rendre.
+
+Serait-il possible de le reporter pendant les vacances scolaires, de préférence le matin ? Je suis disponible à toutes les dates, à l'exception des 30 et 31 octobre.
+
+Je vous remercie par avance pour votre compréhension.
+
+Cordialement,`],r:"Le <strong>mail B</strong> est réécrit par IA ; le A est humain, direct, un peu maladroit (« je ne pourrais point »).<br><br><strong>Nos participants</strong> l'ont repéré immédiatement : formules toutes faites, politesse protocolaire (« Je vous remercie par avance », « Cordialement »). L'IA comme « secrétaire modèle » un peu trop rigide, qui singe le langage administratif (ce que David Graeber décrit comme le vide du langage bureaucratique)… Ironie : le vrai mail a été critiqué pour son absence de formule finale."}
+];
+function exUsage(p){const b=head(p,"Usage pro ou créatif ?","L'IA est-elle jugée de la même façon quand elle écrit un roman et quand elle écrit un e-mail ? D'abord un texte littéraire, puis deux paires d'e-mails.");const sel={};
+ b.innerHTML=`<h3>Textes littéraires</h3><p class="about">Dans l'atelier, deux débuts de roman fantasy étaient lus à la suite. Voici le premier. Le second, « L'Archiviste », est lu dans l'épisode (nous ne pouvons pas le reproduire ici).</p>
+ <div class="poem" style="cursor:default">${esc(FANTASY)}</div>
+ <div class="usage"><span>Ce texte vient-il d'un roman publié, ou a-t-il été généré par IA ?</span>${seg('f',['Roman publié','IA'])}</div><div id="fr"></div>
+ <h3 style="margin-top:28px">E-mails</h3><div id="m0"></div><div id="m1" style="margin-top:28px"></div>
+ <label class="sl" for="pc2">Selon toi, utiliser l'IA pour un e-mail et pour un roman, est-ce la même chose ?</label><textarea id="pc2" rows="3" placeholder="Ton avis…"></textarea>`;
+ bindSeg(b,sel);
+ b.addEventListener('segchange',()=>{if(!sel.f||$('#fr').innerHTML)return;const ok=sel.f==='IA';
+  $('#fr').innerHTML=`<div class="reveal ${ok?'ok':'ko'}"><p><strong>${ok?'Bien vu !':'Piégé·e !'}</strong> « La Tisseuse de bruits » a été générée par IA. L'autre texte, « L'Archiviste », est le premier chapitre de <em>La Passe-miroir</em> de Christelle Dabos.</p><p><strong>Nos participants</strong> (séance 1) sont tombés dans le piège : la mère trouvait le texte IA « trop humain » dans sa tournure. Même biais que pour la poésie : on suppose qu'une machine ne sait pas faire de belles images.</p></div>`});
+ MAILS.forEach((m,i)=>{const r=$('#m'+i);pairQuiz(r,{items:m.items,ask:`${m.t} : lequel a été écrit (ou réécrit) par IA ?`,answer:m.ans,render:(x,j)=>`<h3>Mail ${'AB'[j]}</h3>${esc(x)}`,reveal:m.r,onDone:()=>markDone('usage')})})}
+
+/* 5. Recherche */
+function exRech(p){let left=300,tm=null;
+ p.innerHTML=`<button class="pill back">← Tous les exercices</button><h2>5 minutes chrono</h2><p class="about">Réflexes de recherche, fiabilité et dépendance à l'IA. Tu disposes de cinq minutes pour trouver des informations sur <strong>la bataille de Standing Rock</strong>. Lance le chrono, cherche comme d'habitude, puis reviens répondre honnêtement.</p>
+ <div style="text-align:center;margin:20px 0"><div class="timer" id="tmr">5:00</div><div class="actions" style="justify-content:center;margin-top:14px"><button class="pill solid" id="st">Lancer le chrono</button><a class="pill" href="https://www.google.com/search?q=bataille+de+Standing+Rock" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Ouvrir la recherche ↗</a><button class="pill" id="fin">J'ai fini</button></div></div>
+ <div id="qz" style="display:none"><h3>Alors, comment as-tu cherché ?</h3>
+ <div class="usage"><span>As-tu lu le résumé IA en haut de la page (« Aperçu IA », Gemini) ?</span>${seg('a',['Oui','Non'])}</div>
+ <div class="usage"><span>Combien de sites as-tu réellement ouverts ?</span>${seg('b',['0','1','2+'])}</div>
+ <div class="usage"><span>As-tu vérifié une info dans une deuxième source ?</span>${seg('c',['Oui','Non'])}</div>
+ <div class="actions" style="margin-top:14px"><button class="pill solid" id="cmp">Comparer avec nos participants</button></div><div id="rr"></div></div>`;
+ p.querySelector('.back').onclick=()=>{clearInterval(tm);closeEx()};
+ const sel={};bindSeg(p,sel);
+ const end=()=>{clearInterval(tm);tm=null;$('#qz').style.display='block'};
+ $('#st').onclick=()=>{if(tm)return;tm=setInterval(()=>{left--;$('#tmr').textContent=fmt(left);if(left<=0)end()},1000)};
+ $('#fin').onclick=end;
+ $('#cmp').onclick=()=>{const used=300-left;const quick=sel.a==='Oui'&&sel.b==='0';
+  $('#rr').innerHTML=`<div class="reveal"><p>Toi : <strong>${fmt(used)}</strong> utilisées${sel.b?`, ${esc(sel.b)} site(s) ouvert(s)`:''}.</p>
+  <p><strong>Nos participants :</strong> ils avaient cinq minutes… et ont trouvé la réponse en une vingtaine de secondes, en lisant directement le résumé intégré par Google avec Gemini, sans ouvrir de source : le mouvement NoDAPL (2016-2017), la tribu sioux de Standing Rock, l'oléoduc Dakota Access.</p>
+  <p>Puis, la question posée, le discours change : « il faut quand même chercher », « il donne les sources maintenant ». C'est l'écart entre discours critique et pratiques réelles, quel que soit l'âge.</p>
+  <p style="color:var(--mute)">${quick?'Tu as fait exactement comme eux !':"Un réflexe de vérification que nos participants n'ont pas eu spontanément."} Selon le Pew Research Center (2025), on clique moins sur les liens quand un résumé IA s'affiche.</p></div>`;markDone('recherche')}}
+
+/* 6. Orélien */
+const OSTEPS=[
+ {h:"A · L'extrait, sans contexte",x:["Lis l'extrait sans chercher à savoir d'où il vient : le début de la première partie, « Les balles ne tuent pas les rêves ». Tu peux aussi l'écouter dans la partie II de l'épisode."],link:true},
+ {h:"B · Les éléments manquants",x:["L'extrait vient du roman C'était ça ou mourir, de l'écrivain haïtien Thélyson Orélien.","En septembre 2026, un compte sur X a accusé l'auteur d'avoir utilisé l'IA pour rédiger son roman, en s'appuyant notamment sur un logiciel de détection.","L'auteur a contesté ces accusations. Il a reconnu avoir utilisé l'IA pour des recherches, mais affirme avoir écrit le livre lui-même.","Les détecteurs d'IA produisent des estimations et peuvent se tromper : leur résultat ne constitue pas, à lui seul, une preuve certaine de l'origine d'un texte."]},
+ {h:"C · Les nouveaux éléments",x:["Le 21 octobre 2026, les Éditions du Boréal, qui avaient d'abord soutenu l'auteur, ont annoncé mettre fin à leur collaboration avec lui. Une analyse externe de versions de travail aurait révélé des traces de balises d'IA dans les métadonnées de certains documents.","L'éditeur considère que l'IA a été utilisée dans le processus d'écriture, mais précise ne pas savoir dans quelle mesure elle a servi à la création du roman. La nature exacte des balises et les outils auxquels elles correspondent n'ont pas été détaillés publiquement. L'auteur conteste avoir fait écrire le roman par l'IA."]}
+];
+const OFIELDS=[['app',"Mon appréciation de l'extrait"],['ori','Mon origine supposée'],['cer','Ma certitude sur cette origine'],['why','Les éléments qui motivent mon avis'],['edi',"Ma confiance envers l'éditeur"],['aut',"Ma confiance envers l'auteur"],['chg','Ce qui a changé dans mon jugement, ou pourquoi il n\'a pas changé']];
+function exOrel(p){let step=0;const R=[{},{},{}];
+ const rng=(k,lbl,imp)=>`<label class="sl" for="${k}">${lbl} : <span id="${k}v">–</span>/5</label><input id="${k}" type="range" min="0" max="5" value="3">${imp?`<label class="ck"><input type="checkbox" id="${k}x"> Avis impossible</label>`:''}`;
+ const draw=()=>{const o=OSTEPS[step];
+  p.innerHTML=`<button class="pill back">← Tous les exercices</button><h2>Où placer notre confiance ?</h2><p class="about">Le doute influence-t-il l'appréciation ? L'histoire se dévoile en trois temps ; à chaque étape, remplis ta fiche.</p><div class="steps">${OSTEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>
+  <h3>${o.h}</h3><ul class="about" style="font-size:17px">${o.x.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  ${o.link?`<div class="actions"><a class="pill solid" href="https://www.viabooks.fr/article/extrait-c-etait-ca-ou-mourir-de-thelyson-orelien-deux-chapitres-148731" style="text-decoration:none;display:inline-flex;align-items:center">Lire l'extrait ↗</a>${timed()?'<button class="pill" id="lis">Écouter le chapitre II</button>':''}</div><p style="color:var(--mute);font-size:14px">Le lien mène à une page qui révèle le titre et l'auteur : lis seulement le texte.</p>`:''}
+  <div class="fiche">${rng('app',"Mon appréciation de l'extrait")}
+  <div class="usage"><span><strong>Mon origine supposée</strong></span>${seg('ori',['Humain','Avec IA','Je ne sais pas'])}</div>
+  ${rng('cer','Ma certitude sur cette origine')}
+  <label class="sl" for="why">Les éléments qui motivent mon avis</label><textarea id="why" rows="2"></textarea>
+  ${step?rng('edi',"Ma confiance envers l'éditeur",1)+rng('aut',"Ma confiance envers l'auteur",1)+`<label class="sl" for="chg">Ce qui a changé dans mon jugement, ou pourquoi il n'a pas changé</label><textarea id="chg" rows="2"></textarea>`:''}</div>
+  <div class="actions" style="margin-top:14px"><button class="pill solid" id="nx">${step<2?'Valider et découvrir la suite':'Voir ma fiche complète'}</button></div>`;
+  p.querySelector('.back').onclick=closeEx;const sel={};bindSeg(p,sel);
+  if(o.link&&$('#lis'))$('#lis').onclick=()=>seekChap(3);
+  ['app','cer','edi','aut'].forEach(k=>{const e=$('#'+k);if(!e)return;const v=$('#'+k+'v'),x=$('#'+k+'x');const up=()=>{v.textContent=x&&x.checked?'—':e.value;e.disabled=!!(x&&x.checked)};e.oninput=up;if(x)x.onchange=up;up()});
+  $('#nx').onclick=()=>{const r=R[step];r.app=$('#app').value+'/5';r.ori=sel.ori||'—';r.cer=$('#cer').value+'/5';r.why=$('#why').value||'—';
+   ['edi','aut'].forEach(k=>{r[k]=$('#'+k)?($('#'+k+'x').checked?'Avis impossible':$('#'+k).value+'/5'):'—'});r.chg=$('#chg')?$('#chg').value||'—':'—';
+   if(step<2){step++;draw();p.scrollIntoView({block:'start'})}else fin()}};
+ const fin=()=>{p.innerHTML=`<button class="pill back">← Tous les exercices</button><h2>Ta fiche</h2>
+  <div class="scroll"><table class="sum stack"><thead><tr><th>Points notés</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${OFIELDS.map(([k,l])=>`<tr><td><strong>${esc(l)}</strong></td>${R.map(r=>`<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="usage" style="margin-top:18px"><span><strong>Ici, c'est un usage pro ou créatif ?</strong></span>${seg('u',['Pro','Créatif','Les deux'])}</div>
+  <div class="usage"><span><strong>Est-ce tolérable ?</strong></span>${seg('t',['Oui','Ça dépend','Non'])}</div>
+  <label class="sl" for="pq">Pourquoi ?</label><textarea id="pq" rows="2"></textarea>
+  <div class="actions" style="margin-top:12px"><button class="pill solid" id="ov">Voir ce qu'en ont pensé nos participants</button></div><div id="or"></div>`;
+  p.querySelector('.back').onclick=closeEx;bindSeg(p,{});
+  $('#ov').onclick=()=>{$('#or').innerHTML=`<div class="reveal"><p><strong>À chaud,</strong> une grand-tante y voit de l'IA parce que l'histoire n'est « pas réaliste » ; une mère, au contraire, y entend un grand romancier réaliste et pense à Balzac. Dans la séance 2, le frère hésite (« une partie d'IA et une partie où il n'y en a pas »).</p>
+  <p><strong>Après les révélations,</strong> le simple soupçon fait baisser la valeur du texte pour le frère : « une grosse part d'IA et un peu de vérité », « il me ment ». La mère fait le chemin inverse : « c'est pas mentir, il a fait des recherches supplémentaires », et le retrait du Goncourt ne se justifiait pas. D'autres relativisent : « peut-être 5 % d'IA », et « des recherches, tu es obligé d'en faire pour un livre ».</p>
+  <p><strong>Le débat se déplace</strong> sur le dosage (un père : si l'auteur fait 10 % et l'IA 90 %, ce n'est plus son travail) et sur l'intention (une mère : l'IA comme Photoshop, tant que l'auteur garde la direction artistique). Personne ne sait aujourd'hui quelle part du roman doit à l'IA : c'est ce doute qui rend le cas si parlant.</p></div>`;markDone('orelien')}};
+ draw()}
+/* 5. Limite */
+const USES=[
+ {u:"Répondre à un e-mail professionnel avec la suggestion IA de Gmail",r:"Admis, surtout « pour quelqu'un qui ne sait pas écrire » ou malvoyant ; mais « que ce soit vraiment fait par toi »."},
+ {u:"Lire le résumé IA de Google pour une recherche rapide",r:"Pratiqué par tous, en vingt secondes… puis critiqué : « il faut se décarcasser »."},
+ {u:"Faire l'affiche d'un marché local avec une IA",r:"Partagé : la version dessinée rassure (« tu ne vas pas être déçu »), mais pour un grand-père l'affiche IA « fait le travail »."},
+ {u:"Écrire une partie d'un roman avec une IA",r:"Contesté : acceptable pour les recherches, pas pour l'écriture. « Un petit pourcentage », « ta signature »."},
+ {u:"Une vidéo deepfake humoristique de célébrités qui dansent",r:"Plutôt bien vu : « c'est rigolo, c'est pas humiliant »."},
+ {u:"Un faux journal télévisé généré par IA",r:"Unanimement rejeté : « dangereux », ça fait croire des choses graves."},
+ {u:"Les vidéos brainrot (L'Île de la Tentafruit, Tralalero Tralala…)",r:"Rejetées : « c'est que la bêtise », « surtout que c'est même pas fait par quelqu'un ». Incompréhension chez les plus âgés."}
+];
+function exLimite(p){const v={};
+ p.innerHTML=`<button class="pill back">← Tous les exercices</button><h2>Où places-tu la limite ?</h2><p class="about">Pour chaque usage, dis si l'IA te paraît acceptable. Puis compare avec nos participants.</p>
+ <div id="ul">${USES.map((x,i)=>`<div class="usage"><span>${esc(x.u)}</span><div class="seg" data-i="${i}"><button>Oui</button><button>Ça dépend</button><button>Non</button></div><div class="their">${esc(x.r)}</div></div>`).join('')}</div>
+ <div class="actions" style="margin-top:16px"><button class="pill solid" id="cp">Comparer</button></div><div id="lr"></div>`;
+ p.querySelector('.back').onclick=closeEx;
+ p.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));v[g.dataset.i]=b.textContent}));
+ $('#cp').onclick=()=>{$('#ul').classList.add('show');const c=k=>Object.values(v).filter(x=>x===k).length;
+  $('#lr').innerHTML=`<div class="reveal"><p>Toi : <strong>${c('Oui')}</strong> oui, <strong>${c('Ça dépend')}</strong> ça dépend, <strong>${c('Non')}</strong> non.</p><p>Chez nos participants, la ligne de partage est nette : l'IA est un <strong>outil admis</strong> pour chercher, communiquer ou aider, mais une <strong>création contestée</strong>. Tout se joue sur le dosage et l'intention.</p></div>`;markDone('limite')}}
+function closeEx(){$('#exbox').innerHTML='';$('#exlist').scrollIntoView({block:'start'})}
+
+/* ===== Sources ===== */
+const SRC=[
+ {c:"Ouvrages",r:"Barthes, Roland, « La mort de l'auteur », Manteia, 1968.",w:"Le texte comme « tissu de citations » : l'IA n'en serait-elle pas la forme pure ?",p:"II"},
+ {c:"Ouvrages",r:"Baudrillard, Jean, Simulacres et simulation, Galilée, 1981.",w:"Le brainrot comme simulacre ultime : une image qui ne renvoie à aucune réalité.",p:"II"},
+ {c:"Ouvrages",r:"Benjamin, Walter, L'Œuvre d'art à l'époque de sa reproductibilité technique, 1936.",w:"L'outil déplace la création vers le cadrage et l'intention (l'analogie Photoshop).",p:"II"},
+ {c:"Ouvrages",r:"Bourdieu, Pierre, La Distinction. Critique sociale du jugement, Minuit, 1979.",w:"Le goût comme marqueur social.",p:"II"},
+ {c:"Ouvrages",r:"Bronner, Gérald, Apocalypse cognitive, PUF, 2021.",w:"Économie de l'attention et contenus faciles.",p:"III"},
+ {c:"Ouvrages",r:"Carr, Nicholas, The Shallows, W. W. Norton, 2010 (trad. fr. Internet rend-il bête ?, 2011).",w:"Lecture rapide et superficielle en ligne.",p:"III"},
+ {c:"Ouvrages",r:"Christian, Brian, The Most Human Human, Doubleday, 2011.",w:"Le « Turing inversé » : prouver son humanité par l'imperfection.",p:"I"},
+ {c:"Ouvrages",r:"Crawford, Kate, Atlas of AI, Yale University Press, 2021.",w:"L'IA comme accélérateur de saturation visuelle.",p:"II"},
+ {c:"Ouvrages",r:"Graeber, David, Bullshit Jobs, Simon & Schuster, 2018 (trad. fr. Les Liens qui libèrent, 2018).",w:"L'IA excelle à imiter le langage corporatif vide des e-mails.",p:"I"},
+ {c:"Ouvrages",r:"Pasquinelli, Matteo, The Eye of the Master: A Social History of Artificial Intelligence, Verso, 2023.",w:"L'IA comme extraction du travail cognitif des artistes et écrivains.",p:"II"},
+ {c:"Ouvrages",r:"Vayre, Jean-Sébastien, Intelligence artificielle et sciences humaines et sociales : regards pluriels, L'Harmattan, 2025.",w:"Cadre général SHS.",p:""},
+ {c:"Études",r:"Chesney, Robert & Citron, Danielle, « Deep Fakes: A Looming Challenge for Privacy, Democracy, and National Security », California Law Review, 2019.",w:"Les risques des deepfakes.",p:"III"},
+ {c:"Études",r:"Jakesch, Maurice, Hancock, Jeffrey & Naaman, Mor, « Human heuristics for AI-generated language are flawed », PNAS, 2023.",w:"Nos indices intuitifs (comme la première personne) nous trompent.",p:"I"},
+ {c:"Études",r:"Liang, Weixin et al., « GPT detectors are biased against non-native English writers », Patterns, 2023.",w:"Les biais des détecteurs automatiques.",p:"II"},
+ {c:"Études",r:"Nightingale, Sophie & Farid, Hany, « AI-synthesized faces are indistinguishable from real faces and more trustworthy », PNAS, 2022.",w:"Les visages IA jugés plus fiables que les vrais.",p:"I"},
+ {c:"Études",r:"Porter, Brian & Machery, Edouard, « AI-generated poetry is indistinguishable from human-written poetry and is rated more favorably », Scientific Reports, 2024.",w:"Écho direct à notre exercice Apollinaire.",p:"I"},
+ {c:"Études",r:"Sparrow, Betsy, Liu, Jenny & Wegner, Daniel, « Google Effects on Memory », Science, 2011.",w:"On retient où trouver l'info plutôt que l'info.",p:"III"},
+ {c:"Études",r:"Spence, Michael, « Job Market Signaling », Quarterly Journal of Economics, 1973.",w:"L'effort comme signal de valeur.",p:"II"},
+ {c:"Études",r:"Cooke, D., Edwards, A., Barkoff, S. & Kelly, K., « As Good as a Coin Toss: Human Detection of AI-Generated Content », Communications of the ACM, 68(10), 2025, p. 100-109.",w:"Détection d'images, vidéos et sons : à peine mieux que le hasard.",p:"I"},
+ {c:"Études",r:"Weber-Wulff, D. et al., « Testing of detection tools for AI-generated text », International Journal for Educational Integrity, 19, 2023.",w:"Faux positifs et faux négatifs des détecteurs : utile pour l'affaire Orélien.",p:"II"},
+ {c:"Études",r:"Bellaiche, L. et al., « Humans versus AI: whether and why we prefer human-created compared to AI-created artwork », Cognitive Research, 8, 2023.",w:"L'étiquette « IA » change le jugement porté sur une œuvre.",p:"II"},
+ {c:"Études",r:"Neef, N. E., Zabel, S., Papoli, M. & Otto, S., « Drawing the full picture on diverging findings », AI & Society, 40, 2025.",w:"Présenter les œuvres côte à côte modifie les évaluations.",p:"I"},
+ {c:"Études",r:"van Hees, J., Grootswagers, T., Quek, G. L. & Varlet, M., « Human perception of art in the age of artificial intelligence », Frontiers in Psychology, 15, 2025.",w:"Sans indication d'origine, des images IA sont parfois préférées.",p:"II"},
+ {c:"Études",r:"Wu, S. H. & Holmes, K. J., « Is there a “mind” behind the music? », Cognitive Research, 11, 2026.",w:"Croire une musique faite par IA appauvrit les histoires qu'on y projette.",p:"I"},
+ {c:"Études",r:"Schiavo, G. & Andrao, M., « Talking About Brainrot: Youth Engagement with AI-Generated Content and the Dynamics of Intergenerational Communication », CHI '26, 2026.",w:"L'Italian brainrot vu par 89 adolescents.",p:"II"},
+ {c:"Études",r:"Lee, H.-P. et al., « The Impact of Generative AI on Critical Thinking », CHI '25, 2025.",w:"Confiance envers l'IA et effort critique au travail.",p:"III"},
+ {c:"Études",r:"Knor, E.-L., Reiss, M. V., Möller, J. & Merten, L., « Determinants of Verification Behavior in Generative Search », Computers in Human Behavior Reports, 22, 2026.",w:"Ce qui pousse à vérifier une réponse générée.",p:"III"},
+ {c:"Études",r:"Nguyen, Chi Tran Mai, Lee, Chei Sian, Goh, Zhang Hao et al., « Generational Differences and Perceptions of Artificial Intelligence in Singapore », Springer Nature, 2025.",w:"Écarts générationnels de perception.",p:""},
+ {c:"Études",r:"Barbul, Maria, Bojescu, Irina & Niculescu, Miruna, « Exploring generational differences in attitudes toward human-like robots », Analele Universității din Oradea, 33(2), 2024.",w:"Attitudes selon les générations.",p:""},
+ {c:"Études",r:"Béland, Jean-Pierre, « L'intelligence artificielle : un levier permettant de restaurer l'égalité ? », Canadian Journal of Bioethics, 5(2), 2022.",w:"IA et égalité.",p:""},
+ {c:"Études",r:"Mazziotti, Sara, Magot, Claude-Alexandre, Deias, Damien et al., « Usages et non-usages des IA génératives », 2026.",w:"Réflexivité et production de textes.",p:"III"},
+ {c:"Études",r:"Malinovich, Evgeniya V. & Dovgyallo, Yana P., « Demographic Factor of Artificial Intelligence Perception », City Healthcare, 7(2), 2026.",w:"Facteurs démographiques.",p:""},
+ {c:"Études",r:"Shin, Seung-Yoon & Bang, Insik, « Inequities in artificial intelligence acceptance », Information Development, 2025.",w:"Acceptation de l'IA chez les personnes âgées.",p:""},
+ {c:"Presse",r:"Livres Hebdo, « L'Académie Goncourt retire Thélyson Orélien de sa sélection », septembre 2026.",w:"",p:"II"},
+ {c:"Presse",r:"Le Devoir, « Thélyson Orélien sort enfin du silence », 13 octobre 2026.",w:"La version de l'auteur.",p:"II"},
+ {c:"Presse",r:"Radio-Canada, « Les Éditions du Boréal larguent l'auteur Thélyson Orélien », 21 octobre 2026.",w:"La position de l'éditeur, qui ignore l'ampleur de l'usage de l'IA.",p:"II"},
+ {c:"Presse",r:"Paris Match, « Thélyson Orélien a utilisé l'IA pour écrire son roman, annonce son éditeur », 22 octobre 2026.",w:"",p:"II"},
+ {c:"Institutions",r:"Pew Research Center, « Google users are less likely to click on links when an AI summary appears in the results », juillet 2025.",w:"Le résumé IA réduit les clics vers les sources.",p:"III"},
+ {c:"Institutions",r:"US Copyright Office, Copyright and Artificial Intelligence, Part 2: Copyrightability, janvier 2025.",w:"",p:"II"},
+ {c:"Institutions",r:"Règlement (UE) 2024/1689 sur l'intelligence artificielle (AI Act), article 50.",w:"Obligations de transparence sur les contenus générés.",p:"III"},
+ {c:"Institutions",r:"Oxford University Press, mot de l'année 2024 : « brain rot ».",w:"",p:"II"},
+ {c:"Institutions",r:"UNESCO, Orientations pour l'intelligence artificielle générative dans l'éducation et la recherche, 2024.",w:"Analyser de manière critique les informations fournies par l'IA.",p:"III"},
+ {c:"Institutions",r:"Bensamoun, A. & Farchy, J., Rapport de mission sur la rémunération des contenus culturels utilisés par les systèmes d'IA, CSPLA, 2025.",w:"#NoAI, droits d'auteur et rémunération.",p:"II"},
+ {c:"Institutions",r:"CRÉDOC pour l'Arcep, l'Arcom, le CGE et l'ANCT, Baromètre du numérique, édition 2026.",w:"Contexte français des usages selon l'âge.",p:""},
+ {c:"Corpus",r:"Apollinaire, Guillaume, « Crépuscule », Alcools, 1913.",w:"Exercice de poésie.",p:"I"},
+ {c:"Corpus",r:"Dabos, Christelle, La Passe-miroir.",w:"Exercice des extraits de fantasy.",p:"I"},
+ {c:"Corpus",r:"Orélien, Thélyson, C'était ça ou mourir, 2026.",w:"Étude de cas.",p:"II"},
+ {c:"Corpus",r:"Enregistrements et fiches de suivi des explorations collectives (séances de Johana et de Tijani), novembre 2026.",w:"",p:""}
+];
+const cats=['Tout',...new Set(SRC.map(s=>s.c))];let cat='Tout';
+$('#chips').innerHTML=cats.map(c=>`<button class="chip${c==='Tout'?' on':''}" data-c="${c}">${c}</button>`).join('');
+$$('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));renderSrc()});
+$('#q').oninput=renderSrc;
+function renderSrc(){const q=$('#q').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const L=SRC.filter(s=>(cat==='Tout'||s.c===cat)&&(s.r+' '+s.w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+ $('#srcList').innerHTML=L.length?L.map((s,i)=>`<div class="src"><div class="no">${i+1}</div><div><div class="ref">${esc(s.r)}</div>${s.w?`<div class="why">${esc(s.w)}</div>`:''}<span class="tag">${esc(s.c)}</span>${s.p?`<span class="tag">Partie ${s.p}</span>`:''}</div></div>`).join(''):'<p class="empty">Aucune source ne correspond.</p>'}
+renderSrc();
+}
+</script>
+</body>
+</html>
