@@ -79,7 +79,6 @@ h3{font-size:20px;margin:0 0 6px;line-height:1.2}
 .find blockquote{margin:4px 0;padding:12px 16px;border-radius:10px;background:var(--panel2);font-size:17px;font-style:italic;font-weight:400;line-height:1.45;color:var(--ink)}
 .find cite{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--mute);margin-top:6px}
 .find .fsrc{font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
-.find .lis{align-self:flex-start;display:inline-flex;gap:8px;align-items:center}
 .note{font-size:14px;color:var(--mute);margin:16px 0 0}
 .card p{margin:6px 0 0;color:var(--mute);font-size:16px}
 .quote{font-style:italic;color:var(--ink)!important}
@@ -404,8 +403,7 @@ const FINDS=[
  {k:"Partie II",ch:3,h:"L’âge n’explique pas tout",p:"Le frère, le plus jeune de nos participants, rejette le brainrot autant que sa mère. Sur Orélien, en revanche, ils ne sont pas d’accord : lui parle de mensonge, elle d’une aide pour les recherches. La différence semble plutôt venir du fait de regarder ou non ce genre de contenus.",q:"C’est pas mentir. Il a fait des recherches supplémentaires.",who:"la mère, à propos d’Orélien",src:"Bourdieu, dans La Distinction (1979), montre que nos goûts dépendent aussi de notre position sociale."}
 ];
 const fr=s=>esc(s).replace(/ ([;:!?»])/g,'\u202f$1').replace(/« /g,'«\u202f');
-$('#finds').innerHTML=FINDS.map(f=>`<article class="find"><span class="tag">${esc(f.k)}</span><h3>${fr(f.h)}</h3><p>${fr(f.p)}</p><blockquote>« ${fr(f.q)} »<cite>${esc(f.who)}</cite></blockquote><p class="fsrc">${fr(f.src).replace(/(The Most Human Human|La Distinction)/,'<em>$1</em>')}</p><button class="pill lis" data-ch="${f.ch}"><svg width="14" height="14"><use href="#i-play"/></svg> Écouter ce passage${timed()?` · ${fmt(CHAPTERS[f.ch].start)}`:''}</button></article>`).join('');
-$$('#finds .lis').forEach(b=>b.onclick=()=>seekChap(+b.dataset.ch));
+$('#finds').innerHTML=FINDS.map(f=>`<article class="find"><span class="tag">${esc(f.k)}</span><h3>${fr(f.h)}</h3><p>${fr(f.p)}</p><blockquote>« ${fr(f.q)} »<cite>${esc(f.who)}</cite></blockquote><p class="fsrc">${fr(f.src).replace(/(The Most Human Human|La Distinction)/,'<em>$1</em>')}</p></article>`).join('');
 
 /* ===== Exercices ===== */
 const EX=[
